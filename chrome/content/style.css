@@ -1,0 +1,68 @@
+window,
+.zaa-root {
+  background: linear-gradient(135deg, #f5f7fb 0%, #eef4ff 100%);
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.zaa-header {
+  padding: 12px;
+}
+
+.zaa-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0b4a9e;
+}
+
+.zaa-body {
+  padding: 8px 12px;
+  gap: 12px;
+}
+
+.zaa-card {
+  margin: 6px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d7e3ff;
+  border-radius: 10px;
+}
+
+.zaa-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #164e8a;
+  margin-bottom: 8px;
+}
+
+.zaa-subtitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-top: 8px;
+  margin-bottom: 6px;
+}
+
+#categoryList {
+  min-height: 230px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+#tagList {
+  min-height: 220px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+#logBox {
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  background: #f9fbff;
+}
+
+button {
+  border-radius: 8px;
+}

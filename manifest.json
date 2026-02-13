@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "Zotero Auto Archivst",
+  "version": "0.1.0",
+  "description": "Automatically classify and archive Zotero items by year, journal, and research direction.",
+  "applications": {
+    "zotero": {
+      "id": "zotero-auto-archivst@local",
+      "update_url": "https://example.com/zotero-auto-archivst/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "7.0.*"
+    }
+  },
+  "bootstrap": true
+}
