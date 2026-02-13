@@ -20,134 +20,128 @@
       <button id="closeBtn" label="Close"/>
     </hbox>
 
-    <hbox flex="1" class="zaa-body">
-      <vbox flex="1" class="zaa-card">
-        <label value="Authentication" class="zaa-card-title"/>
+    <scrollbox id="zaaScrollBox" orient="vertical" flex="1">
+      <vbox id="zaaScrollContent" flex="1">
+        <hbox class="zaa-body">
+          <vbox flex="1" class="zaa-card">
+            <label value="Authentication" class="zaa-card-title"/>
 
-        <grid>
-          <columns>
-            <column flex="1"/>
-            <column flex="2"/>
-          </columns>
-          <rows>
-            <row align="center">
-              <label value="Provider"/>
-              <menulist id="providerList">
-                <menupopup>
-                  <menuitem label="Claude" value="claude"/>
-                  <menuitem label="CodeX/OpenAI" value="codex"/>
-                  <menuitem label="Gemini" value="gemini"/>
-                </menupopup>
-              </menulist>
-            </row>
-            <row align="center">
-              <label value="Login Method"/>
-              <menulist id="methodList">
-                <menupopup>
-                  <menuitem label="API Key" value="api_key"/>
-                  <menuitem label="OAuth Token" value="oauth_token"/>
-                  <menuitem label="GUI" value="gui"/>
-                </menupopup>
-              </menulist>
-            </row>
-            <row align="center">
-              <label value="Account (Optional)"/>
-              <textbox id="accountBox"/>
-            </row>
-            <row align="center">
-              <label value="Secret"/>
-              <textbox id="secretBox" type="password"/>
-            </row>
-          </rows>
-        </grid>
+            <vbox class="zaa-form">
+              <hbox align="center" class="zaa-form-row">
+                <label value="Provider" class="zaa-form-label"/>
+                <menulist id="providerList" class="zaa-form-input" flex="1">
+                  <menupopup>
+                    <menuitem label="Claude" value="claude"/>
+                    <menuitem label="CodeX/OpenAI" value="codex"/>
+                    <menuitem label="Gemini" value="gemini"/>
+                  </menupopup>
+                </menulist>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Login Method" class="zaa-form-label"/>
+                <menulist id="methodList" class="zaa-form-input" flex="1">
+                  <menupopup>
+                    <menuitem label="API Key" value="api_key"/>
+                    <menuitem label="OAuth Token" value="oauth_token"/>
+                    <menuitem label="GUI" value="gui"/>
+                  </menupopup>
+                </menulist>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Account (Optional)" class="zaa-form-label"/>
+                <textbox id="accountBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Secret" class="zaa-form-label"/>
+                <textbox id="secretBox" type="password" class="zaa-form-input" flex="1"/>
+              </hbox>
+            </vbox>
 
-        <hbox>
-          <button id="saveAuthBtn" label="Save Auth"/>
-          <button id="clearAuthBtn" label="Clear Auth"/>
-          <button id="testAuthBtn" label="Test Auth"/>
+            <hbox>
+              <button id="saveAuthBtn" label="Save Auth"/>
+              <button id="clearAuthBtn" label="Clear Auth"/>
+              <button id="testAuthBtn" label="Test Auth"/>
+            </hbox>
+
+            <separator class="thin"/>
+
+            <label value="OAuth Authorization Code + PKCE" class="zaa-subtitle"/>
+            <vbox class="zaa-form">
+              <hbox align="center" class="zaa-form-row">
+                <label value="Client ID" class="zaa-form-label"/>
+                <textbox id="oauthClientIdBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Scope" class="zaa-form-label"/>
+                <textbox id="oauthScopeBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Auth URL" class="zaa-form-label"/>
+                <textbox id="oauthAuthURLBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Token URL" class="zaa-form-label"/>
+                <textbox id="oauthTokenURLBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Redirect URI" class="zaa-form-label"/>
+                <textbox id="oauthRedirectURIBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+              <hbox align="center" class="zaa-form-row">
+                <label value="Code or Redirect URL" class="zaa-form-label"/>
+                <textbox id="oauthCodeBox" class="zaa-form-input" flex="1"/>
+              </hbox>
+            </vbox>
+
+            <hbox>
+              <button id="saveOAuthCfgBtn" label="Save OAuth Config"/>
+              <button id="startOAuthBtn" label="Start OAuth"/>
+              <button id="exchangeOAuthBtn" label="Exchange Code"/>
+            </hbox>
+          </vbox>
+
+          <vbox flex="1" class="zaa-card">
+            <label value="Categories &amp; Classification" class="zaa-card-title"/>
+
+            <hbox>
+              <button id="refreshCatsBtn" label="Refresh Categories"/>
+            </hbox>
+
+            <richlistbox id="categoryList" flex="1"/>
+
+            <separator class="thin"/>
+
+            <label value="Smart Classification Modes"/>
+            <checkbox id="yearMode" checked="false" label="By Year"/>
+            <checkbox id="journalMode" checked="false" label="By Journal"/>
+            <checkbox id="directionMode" checked="true" label="By Research Direction"/>
+            <checkbox id="createDirectionMode" checked="false" label="Allow Creating New Direction Tags (requires confirmation)"/>
+
+            <hbox>
+              <button id="classifyBtn" label="Classify Selected Items"/>
+            </hbox>
+          </vbox>
         </hbox>
 
-        <separator class="thin"/>
+        <hbox class="zaa-body">
+          <vbox flex="1" class="zaa-card">
+            <label value="Tag Manager" class="zaa-card-title"/>
+            <hbox>
+              <button id="refreshTagsBtn" label="Refresh Tags"/>
+              <button id="deleteSelectedTagsBtn" label="Delete Selected Tags"/>
+              <button id="deleteAllTagsBtn" label="Delete All Tags"/>
+            </hbox>
+            <richlistbox id="tagList" flex="1"/>
+          </vbox>
+        </hbox>
 
-        <label value="OAuth Authorization Code + PKCE" class="zaa-subtitle"/>
-        <grid>
-          <columns>
-            <column flex="1"/>
-            <column flex="2"/>
-          </columns>
-          <rows>
-            <row align="center">
-              <label value="Client ID"/>
-              <textbox id="oauthClientIdBox"/>
-            </row>
-            <row align="center">
-              <label value="Scope"/>
-              <textbox id="oauthScopeBox"/>
-            </row>
-            <row align="center">
-              <label value="Auth URL"/>
-              <textbox id="oauthAuthURLBox"/>
-            </row>
-            <row align="center">
-              <label value="Token URL"/>
-              <textbox id="oauthTokenURLBox"/>
-            </row>
-            <row align="center">
-              <label value="Redirect URI"/>
-              <textbox id="oauthRedirectURIBox"/>
-            </row>
-            <row align="center">
-              <label value="Code or Redirect URL"/>
-              <textbox id="oauthCodeBox"/>
-            </row>
-          </rows>
-        </grid>
-
-        <hbox>
-          <button id="saveOAuthCfgBtn" label="Save OAuth Config"/>
-          <button id="startOAuthBtn" label="Start OAuth"/>
-          <button id="exchangeOAuthBtn" label="Exchange Code"/>
+        <hbox class="zaa-body">
+          <vbox flex="1" class="zaa-card">
+            <label value="Logs" class="zaa-card-title"/>
+            <textbox id="logBox" multiline="true" rows="8" readonly="true"/>
+          </vbox>
         </hbox>
       </vbox>
-
-      <vbox flex="1" class="zaa-card">
-        <label value="Categories &amp; Classification" class="zaa-card-title"/>
-
-        <hbox>
-          <button id="refreshCatsBtn" label="Refresh Categories"/>
-        </hbox>
-
-        <richlistbox id="categoryList" flex="1"/>
-
-        <separator class="thin"/>
-
-        <label value="Smart Classification Modes"/>
-        <checkbox id="yearMode" checked="false" label="By Year"/>
-        <checkbox id="journalMode" checked="false" label="By Journal"/>
-        <checkbox id="directionMode" checked="true" label="By Research Direction"/>
-        <checkbox id="createDirectionMode" checked="false" label="Allow Creating New Direction Tags (requires confirmation)"/>
-
-        <hbox>
-          <button id="classifyBtn" label="Classify Selected Items"/>
-        </hbox>
-      </vbox>
-    </hbox>
-
-    <hbox flex="1" class="zaa-body">
-      <vbox flex="1" class="zaa-card">
-        <label value="Tag Manager" class="zaa-card-title"/>
-        <hbox>
-          <button id="refreshTagsBtn" label="Refresh Tags"/>
-          <button id="deleteSelectedTagsBtn" label="Delete Selected Tags"/>
-          <button id="deleteAllTagsBtn" label="Delete All Tags"/>
-        </hbox>
-        <richlistbox id="tagList" flex="1"/>
-      </vbox>
-    </hbox>
-
-    <vbox class="zaa-card">
-      <label value="Logs" class="zaa-card-title"/>
-      <textbox id="logBox" multiline="true" rows="8" readonly="true"/>
-    </vbox>
+    </scrollbox>
   </vbox>
 </window>

@@ -933,37 +933,44 @@ class ZoteroAutoArchivstPlugin {
     }
   }
 
-  listAllTags(win) {
+  async listAllTags(win) {
     const libraryID = this.getCurrentLibraryID(win);
-    const tags = Zotero.Tags.getAll(libraryID) || [];
-    return tags.map(t => t.tag).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    const tagSet = new Set();
+
+    try {
+      const tags = await Promise.resolve(Zotero.Tags.getAll(libraryID));
+      for (const t of tags || []) {
+        if (t && t.tag) {
+          tagSet.add(String(t.tag));
+        }
+      }
+    } catch (_err) {
+      // fallback below
+    }
+
+    if (tagSet.size === 0) {
+      const itemIDs = await this.searchItemsByLibrary(libraryID);
+      const items = await Zotero.Items.getAsync(itemIDs);
+      for (const item of items) {
+        if (!item || !item.getTags) {
+          continue;
+        }
+        for (const t of item.getTags() || []) {
+          if (t && t.tag) {
+            tagSet.add(String(t.tag));
+          }
+        }
+      }
+    }
+
+    return Array.from(tagSet).sort((a, b) => a.localeCompare(b));
   }
 
   async deleteTags(win, tags, removeAll) {
     const libraryID = this.getCurrentLibraryID(win);
-    const targets = removeAll ? this.listAllTags(win) : (tags || []).filter(Boolean);
+    const targets = removeAll ? await this.listAllTags(win) : (tags || []).filter(Boolean);
     if (!targets.length) {
       return { deletedTagCount: 0, touchedItemCount: 0 };
-    }
-
-    if (typeof Zotero.Tags.removeFromLibrary === "function") {
-      let removed = 0;
-      for (const tagName of targets) {
-        try {
-          const result = Zotero.Tags.removeFromLibrary(libraryID, tagName);
-          if (result && typeof result.then === "function") {
-            await result;
-          }
-          removed += 1;
-        } catch (_err) {
-          // fallback below
-          removed = 0;
-          break;
-        }
-      }
-      if (removed === targets.length) {
-        return { deletedTagCount: removed, touchedItemCount: -1 };
-      }
     }
 
     const targetSet = new Set(targets);
@@ -986,7 +993,7 @@ class ZoteroAutoArchivstPlugin {
       }
     }
 
-    const remain = new Set(this.listAllTags(win));
+    const remain = new Set(await this.listAllTags(win));
     const deletedTagCount = Array.from(targetSet).filter(t => !remain.has(t)).length;
     return { deletedTagCount, touchedItemCount };
   }

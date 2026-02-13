@@ -9,6 +9,14 @@ window,
   padding: 12px;
 }
 
+#zaaScrollBox {
+  padding-bottom: 8px;
+}
+
+#zaaScrollContent {
+  min-width: 980px;
+}
+
 .zaa-title {
   font-size: 20px;
   font-weight: 700;
@@ -41,6 +49,24 @@ window,
   color: #1e3a5f;
   margin-top: 8px;
   margin-bottom: 6px;
+}
+
+.zaa-form {
+  width: 100%;
+  gap: 6px;
+}
+
+.zaa-form-row {
+  width: 100%;
+  gap: 10px;
+}
+
+.zaa-form-label {
+  min-width: 170px;
+}
+
+.zaa-form-input {
+  min-width: 320px;
 }
 
 #categoryList {

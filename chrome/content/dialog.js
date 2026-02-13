@@ -4,6 +4,7 @@ var { Services } = ChromeUtils.import("resource://gre/modules/Services.jsm");
 
 var ZAAControlDialog = {
   plugin: null,
+  promptSvc: Services.prompt,
 
   init() {
     this.plugin = window.arguments?.[0]?.plugin || this.findPluginFromMainWindow();
@@ -97,10 +98,10 @@ var ZAAControlDialog = {
 
       this.plugin.saveAuth({ provider, method, account, secret });
       this.log(`Auth saved: provider=${provider}, method=${method}`);
-      alert("Authentication saved securely.");
+      this.showAlert("Authentication saved securely.");
     } catch (err) {
       this.log(`Save auth failed: ${err}`);
-      alert(`Save failed: ${err}`);
+      this.showAlert(`Save failed: ${err}`);
     }
   },
 
@@ -111,14 +112,14 @@ var ZAAControlDialog = {
     this.plugin.clearAuth(provider, method);
     document.getElementById("secretBox").value = "";
     this.log(`Auth cleared: provider=${provider}, method=${method}`);
-    alert("Authentication cleared.");
+    this.showAlert("Authentication cleared.");
   },
 
   async testAuth() {
     this.log("Testing authentication...");
     const result = await this.plugin.testAuth();
     this.log(result.message);
-    alert(result.message);
+    this.showAlert(result.message);
   },
 
   loadOAuthConfig() {
@@ -142,7 +143,7 @@ var ZAAControlDialog = {
     };
     this.plugin.saveOAuthConfig(provider, cfg);
     this.log(`OAuth config saved for provider=${provider}`);
-    alert("OAuth config saved.");
+    this.showAlert("OAuth config saved.");
   },
 
   async startOAuth() {
@@ -158,10 +159,10 @@ var ZAAControlDialog = {
       this.plugin.saveOAuthConfig(provider, cfg);
       const result = await this.plugin.startOAuth(provider, cfg);
       this.log(`OAuth started. state=${result.state}`);
-      alert("OAuth page opened in browser. After authorization, paste the returned full redirect URL or code into 'Code or Redirect URL'.");
+      this.showAlert("OAuth page opened in browser. After authorization, paste the returned full redirect URL or code into 'Code or Redirect URL'.");
     } catch (err) {
       this.log(`Start OAuth failed: ${err}`);
-      alert(`Start OAuth failed: ${err}`);
+      this.showAlert(`Start OAuth failed: ${err}`);
     }
   },
 
@@ -172,10 +173,10 @@ var ZAAControlDialog = {
       document.getElementById("methodList").value = "oauth_token";
       this.toggleSecretBox();
       this.log(`OAuth exchange success. provider=${result.provider}, tokenType=${result.tokenType}`);
-      alert("OAuth completed and token saved. You can now test auth or run direction classification.");
+      this.showAlert("OAuth completed and token saved. You can now test auth or run direction classification.");
     } catch (err) {
       this.log(`Exchange OAuth failed: ${err}`);
-      alert(`Exchange OAuth failed: ${err}`);
+      this.showAlert(`Exchange OAuth failed: ${err}`);
     }
   },
 
@@ -258,9 +259,9 @@ var ZAAControlDialog = {
     this.refreshTagManager();
   },
 
-  refreshTagManager() {
+  async refreshTagManager() {
     const win = Services.wm.getMostRecentWindow("navigator:browser");
-    const tags = this.plugin.listAllTags(win);
+    const tags = await this.plugin.listAllTags(win);
     const list = document.getElementById("tagList");
 
     while (list.firstChild) {
@@ -303,33 +304,50 @@ var ZAAControlDialog = {
   async deleteSelectedTags() {
     const selected = this.getSelectedTags();
     if (!selected.length) {
-      alert("No tags selected.");
+      this.showAlert("No tags selected.");
       return;
     }
-    const confirmed = confirm(`Delete ${selected.length} selected tag(s)?`);
+    const confirmed = this.showConfirm(`Delete ${selected.length} selected tag(s)?`);
     if (!confirmed) {
       return;
     }
-
-    const win = Services.wm.getMostRecentWindow("navigator:browser");
-    const result = await this.plugin.deleteTags(win, selected, false);
-    this.log(`Deleted selected tags. removed=${result.deletedTagCount}, touchedItems=${result.touchedItemCount}`);
-    alert(`Deleted tags: ${result.deletedTagCount}`);
-    this.refreshCategories();
-    this.refreshTagManager();
+    try {
+      const win = Services.wm.getMostRecentWindow("navigator:browser");
+      const result = await this.plugin.deleteTags(win, selected, false);
+      this.log(`Deleted selected tags. removed=${result.deletedTagCount}, touchedItems=${result.touchedItemCount}`);
+      this.showAlert(`Deleted tags: ${result.deletedTagCount}`);
+      this.refreshCategories();
+      this.refreshTagManager();
+    } catch (err) {
+      this.log(`Delete selected tags failed: ${err}`);
+      this.showAlert(`Delete selected tags failed: ${err}`);
+    }
   },
 
   async deleteAllTags() {
-    const confirmed = confirm("Delete ALL tags in current library? This cannot be undone.");
+    const confirmed = this.showConfirm("Delete ALL tags in current library? This cannot be undone.");
     if (!confirmed) {
       return;
     }
-    const win = Services.wm.getMostRecentWindow("navigator:browser");
-    const result = await this.plugin.deleteTags(win, [], true);
-    this.log(`Deleted all tags. removed=${result.deletedTagCount}, touchedItems=${result.touchedItemCount}`);
-    alert(`Deleted all tags. Removed: ${result.deletedTagCount}`);
-    this.refreshCategories();
-    this.refreshTagManager();
+    try {
+      const win = Services.wm.getMostRecentWindow("navigator:browser");
+      const result = await this.plugin.deleteTags(win, [], true);
+      this.log(`Deleted all tags. removed=${result.deletedTagCount}, touchedItems=${result.touchedItemCount}`);
+      this.showAlert(`Deleted all tags. Removed: ${result.deletedTagCount}`);
+      this.refreshCategories();
+      this.refreshTagManager();
+    } catch (err) {
+      this.log(`Delete all tags failed: ${err}`);
+      this.showAlert(`Delete all tags failed: ${err}`);
+    }
+  },
+
+  showAlert(message) {
+    this.promptSvc.alert(window, "Zotero Auto Archivst", String(message));
+  },
+
+  showConfirm(message) {
+    return this.promptSvc.confirm(window, "Zotero Auto Archivst", String(message));
   },
 
   log(message) {
